@@ -1,4 +1,7 @@
-# Automated Learning of Atomic & Mesoscale Descriptors (Hackathon 2.6)
+# Symmetry-Adaptive Image-Based Atomic Pattern Discovery
+
+**Shiv Garg · Georgia Institute of Technology**  
+*Microscopy Hackathon 2026 — Challenge 2.6 (Rama Vasudevan, ORNL)*
 
 A unified, self-supervised representation-learning framework and interactive laboratory for **Microscopy Hackathon 2026 — Problem 2.6 (Rama Vasudevan, ORNL)**, covering both:
 

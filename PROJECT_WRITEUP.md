@@ -1,4 +1,4 @@
-# Symmetry-Adaptive Atomic & Dynamic Pattern Discovery
+# Symmetry-Adaptive Image-Based Atomic Pattern Discovery
 
 **Shiv Garg · Georgia Institute of Technology**  
 *Accessible Overview — Microscopy Hackathon 2026 (Challenge 2.6)*

@@ -434,6 +434,24 @@
     min-width: 0;
   }
 
+  @media (min-width: 961px) {
+    .triple-canvas-grid {
+      grid-template-rows: auto auto auto;
+      column-gap: 0.9rem;
+      row-gap: 0.42rem;
+    }
+    .triple-canvas-grid > .canvas-col {
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+      align-items: start;
+      gap: 0.42rem 0;
+    }
+    .triple-canvas-grid > .canvas-col > .canvas-label {
+      align-self: end;
+    }
+  }
+
   .sq-canvas {
     width: 100%;
     aspect-ratio: 1 / 1;
@@ -596,14 +614,14 @@
 
   .inline-select {
     max-width: 100%;
-    min-block-size: 34px;
-    padding: 0.25rem 0.5rem;
+    min-block-size: 30px;
+    padding: 0.18rem 0.45rem;
     border: 1px solid var(--border-strong);
     border-radius: var(--radius);
     background: var(--surface-alt);
     color: var(--text);
     font: inherit;
-    font-size: 0.79rem;
+    font-size: 0.76rem;
     font-weight: 600;
   }
 
@@ -617,6 +635,8 @@
     color: var(--accent);
     font-weight: 700;
     max-width: 100%;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   /* Tables */
@@ -830,6 +850,84 @@
     height: 11px;
     border-radius: 2px;
     border: 1px solid rgb(15 23 42 / 0.25);
+  }
+
+  .motif-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin-top: 0.75rem;
+    padding: 0.55rem 0.72rem;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.76rem;
+    line-height: 1.35;
+  }
+
+  .motif-legend-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .motif-legend-note {
+    font-weight: 400;
+    font-size: 0.73rem;
+    color: var(--text-muted);
+  }
+
+  .motif-legend-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem 0.75rem;
+  }
+
+  @media (max-width: 820px) {
+    .motif-legend-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 480px) {
+    .motif-legend-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .motif-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--text);
+    min-width: 0;
+  }
+
+  .motif-swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .motif-swatch {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    border: 1px solid rgb(15 23 42 / 0.25);
+    flex-shrink: 0;
+  }
+
+  .motif-id {
+    font-family: var(--font-mono);
+    font-size: 0.71rem;
+    color: var(--text-muted);
+    flex-shrink: 0;
   }
 
   .meta-i {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Symmetry-Adaptive Atomic &amp; Dynamic Pattern Discovery — Shiv Garg | Georgia Institute of Technology</title>
+  <title>Symmetry-Adaptive Image-Based Atomic Pattern Discovery — Shiv Garg | Georgia Institute of Technology</title>
   <link rel="stylesheet" href="vendor/katex/katex.min.css" />
   <link rel="stylesheet" href="styles.css" />
   <script defer src="vendor/katex/katex.min.js"></script>
@@ -15,8 +15,8 @@
   <header class="site-header">
     <div class="header-inner">
       <div>
-        <p class="eyebrow">Georgia Institute of Technology &middot; Microscopy Hackathon 2026 (Challenge 2.6)</p>
-        <h1>Symmetry-Adaptive Atomic &amp; Dynamic Pattern Discovery</h1>
+        <p class="eyebrow">Microscopy Hackathon 2026 (Challenge 2.6)</p>
+        <h1>Symmetry-Adaptive Image-Based Atomic Pattern Discovery</h1>
         <p class="subtitle">
           Self-supervised representation learning that extracts local patterns from noisy images, discovers
           geometric symmetries directly from data without pre-programmed priors, and recovers hidden defect
@@ -26,7 +26,6 @@
       <div class="author-meta">
         <span>Shiv Garg</span>
         <span class="meta-school">Georgia Institute of Technology</span>
-        <span class="meta-sub">Select any <strong class="meta-i">i</strong> icon for concise definitions</span>
       </div>
     </div>
 
@@ -79,13 +78,6 @@
     <!-- =================================================================== -->
     <section role="tabpanel" id="panel-live" aria-labelledby="tab-live">
       <div class="panel-body">
-        <div class="tour-banner" role="note">
-          <strong>Quick Walkthrough:</strong>
-          <span>1) Select <em>Zebra Stripes</em> or <em>Stretched Lines</em> below.</span>
-          <span>2) Toggle Panel 3 between <em>Adaptive Pattern Map</em> and <em>4-Neighbor Baseline</em> to compare structural coverage.</span>
-          <span>3) Adjust <em>Sensor Noise</em> and <em>Image Blur</em> to inspect microscope degradation.</span>
-        </div>
-
         <div class="card">
           <div class="card-head">
             <div class="title-with-info">
@@ -97,9 +89,9 @@
               <button type="button" class="btn" data-preset="ising2d" title="Standard 2D grid at its critical tipping point">Tipping Point (2D Grid)</button>
               <button type="button" class="btn" data-preset="j1j2" title="Diagonal neighbors repel, forming alternating stripes">Zebra Stripes</button>
               <button type="button" class="btn" data-preset="anisotropic" title="Horizontal bonds stronger than vertical bonds">Stretched Lines</button>
-              <button type="button" class="btn btn-primary" id="btn-live-toggle">Pause</button>
+              <button type="button" class="btn" id="btn-live-reset">Random</button>
               <button type="button" class="btn" id="btn-live-step">+5 Steps</button>
-              <button type="button" class="btn" id="btn-live-reset">Shuffle</button>
+              <button type="button" class="btn btn-primary" id="btn-live-toggle">Pause</button>
             </div>
           </div>
 
@@ -129,7 +121,7 @@
             <div class="canvas-col">
               <div class="canvas-label">
                 <span class="title-with-info">
-                  <span>3. Pattern Map (Color = Motif ID)</span>
+                  <span>3. Pattern Map</span>
                   <button type="button" class="info-btn info-btn-sm" popovertarget="info-descmap" aria-label="Explain pattern map">i</button>
                 </span>
                 <select id="sel-desc-mode" class="inline-select" aria-label="Pattern detector mode">
@@ -143,6 +135,8 @@
               </p>
             </div>
           </div>
+
+          <div class="motif-legend" id="motif-legend" aria-label="Pattern color meanings"></div>
         </div>
 
         <div class="lab-grid">
@@ -439,10 +433,9 @@
               <h2>Part 2 &mdash; Spatio-Temporal Switching &amp; Hidden Defect Recovery</h2>
               <button type="button" class="info-btn" popovertarget="info-trackb" aria-label="Explain spatio-temporal evaluation">i</button>
             </div>
-            <span class="badge" id="badge-hv4">Movie Distinction: --</span>
           </div>
           <p class="plain-lead">
-            <strong>Key Finding:</strong> Trained strictly on unlabeled movies, our descriptor achieves <strong>$85.2\%$</strong> event accuracy, <strong>$0.731$</strong> 1-to-1 channel readability, and nearly doubles the best baseline on hidden defect recovery ($0.353$ average; up to <strong>$0.663$</strong> on 3-state films).
+            <strong>Key Finding:</strong> Trained strictly on unlabeled movies, our descriptor achieves <strong>$85.2\%$</strong> event accuracy, <strong>$0.731$</strong> 1-to-1 channel readability, nearly doubles the best baseline on hidden defect recovery ($0.353$ average; up to <strong>$0.663$</strong> on 3-state films), and separates films with altered physical parameters by <strong id="hv4-inline">4.22&times;</strong> in statistical distance.
           </p>
 
           <div class="table-wrap" style="margin-bottom: 1rem;">
@@ -725,7 +718,7 @@
   </div>
 
   <footer class="site-footer">
-    <p><strong>Shiv Garg</strong> &middot; <strong>Georgia Institute of Technology</strong> &middot; Microscopy Hackathon 2026 (Challenge 2.6)</p>
+    <p>Shiv Garg &middot; Georgia Institute of Technology &middot; Microscopy Hackathon 2026 (Challenge 2.6)</p>
   </footer>
 
   <script type="module" src="js/app.js"></script>

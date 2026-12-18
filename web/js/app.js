@@ -475,6 +475,57 @@ function initLiveSandbox() {
 
   const lab = new IsingMicroscopyLab(cSpin, cSTM, cDesc, onDiag);
 
+  const renderMotifLegend = (mode) => {
+    const el = document.getElementById('motif-legend');
+    if (!el) return;
+    const isPhys = mode === 'physics_nn';
+    const items = isPhys
+      ? [
+          { ids: [0, 6], label: '0 of 4 neighbors +1' },
+          { ids: [1, 7], label: '1 of 4 neighbors +1' },
+          { ids: [2, 8], label: '2 adjacent neighbors +1' },
+          { ids: [3, 9], label: '2 opposite neighbors +1' },
+          { ids: [4, 10], label: '3 of 4 neighbors +1' },
+          { ids: [5, 11], label: '4 of 4 neighbors +1' },
+        ]
+      : [
+          { ids: [0, 1], label: 'Uniform Cluster' },
+          { ids: [2, 3], label: 'Checkerboard' },
+          { ids: [4, 5], label: 'Domain Wall / Mixed' },
+          { ids: [6, 7], label: 'Diagonal Stripe (J2)' },
+          { ids: [8, 9], label: 'Horizontal Chain' },
+          { ids: [10, 11], label: 'Vertical Chain' },
+        ];
+    const title = isPhys
+      ? 'Pattern Color Key (4-Neighbor Baseline, IDs 0-11)'
+      : 'Pattern Color Key (Adaptive Pattern Map, IDs 0-11)';
+    const note = isPhys
+      ? 'First swatch: center -1 (IDs 0-5); second swatch: center +1 (IDs 6-11).'
+      : 'First swatch: center +1 (even IDs); second swatch: center -1 (odd IDs).';
+    el.innerHTML = `
+      <div class="motif-legend-head">
+        <span>${title}</span>
+        <span class="motif-legend-note">${note}</span>
+      </div>
+      <div class="motif-legend-grid">
+        ${items
+          .map(
+            (it) => `
+          <span class="motif-legend-item">
+            <span class="motif-swatches">
+              <i class="motif-swatch" style="background:${MOTIF_PALETTE[it.ids[0]]}"></i>
+              <i class="motif-swatch" style="background:${MOTIF_PALETTE[it.ids[1]]}"></i>
+            </span>
+            <span class="motif-id">${it.ids[0]}/${it.ids[1]}</span>
+            <span>${it.label}</span>
+          </span>`
+          )
+          .join('')}
+      </div>
+    `;
+  };
+  renderMotifLegend(lab.descMode);
+
   const syncSliders = () => {
     const set = (id, vid, val) => {
       document.getElementById(id).value = val;
@@ -489,7 +540,7 @@ function initLiveSandbox() {
     set('sl-blur', 'val-blur', lab.stmBlur);
     set('sl-drift', 'val-drift', lab.stmDrift);
     document.getElementById('badge-dynamics').textContent =
-      lab.dynamics === 'kawasaki' ? 'Fixed-Ratio Swap (Kawasaki)' : 'Free Flipping (Glauber)';
+      lab.dynamics === 'kawasaki' ? 'Kawasaki Swap' : 'Free Flipping';
     document.getElementById('badge-stm').textContent = `noise = ${lab.stmNoise.toFixed(2)}`;
   };
   syncSliders();
@@ -520,6 +571,7 @@ function initLiveSandbox() {
         ? '4-neighbor baseline ($D_4$): collapses diagonal stripes ($J_2$) and directional chains.'
         : 'Captures diagonal stripes ($J_2$) and directional chains ($J_x \\neq J_y$) missed by 4-neighbor baselines.';
     renderMath(cap);
+    renderMotifLegend(lab.descMode);
     lab._recordAndRender();
   });
 
@@ -809,9 +861,9 @@ async function initBenchmarks() {
   if (DATA.spatiotemporal) {
     const st = DATA.spatiotemporal;
     const hv4 = st.harder_v4;
-    if (hv4) {
-      document.getElementById('badge-hv4').textContent =
-        `Movie Distinction: ${hv4.separation_ratio}x`;
+    const hv4El = document.getElementById('hv4-inline');
+    if (hv4 && hv4El) {
+      hv4El.textContent = `${hv4.separation_ratio}×`;
     }
     const tbody = document.querySelector('#tbl-st tbody');
     tbody.innerHTML = '';

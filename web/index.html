@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Symmetry-Adaptive Atomic &amp; Dynamic Pattern Discovery — Shiv Garg | Georgia Institute of Technology</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="vendor/katex/auto-render.min.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div>
+        <p class="eyebrow">Georgia Institute of Technology &middot; Microscopy Hackathon 2026 (Challenge 2.6)</p>
+        <h1>Symmetry-Adaptive Atomic &amp; Dynamic Pattern Discovery</h1>
+        <p class="subtitle">
+          Self-supervised representation learning that extracts local patterns from noisy images, discovers
+          geometric symmetries directly from data without pre-programmed priors, and recovers hidden defect
+          maps from dynamic switching movies.
+        </p>
+      </div>
+      <div class="author-meta">
+        <span>Shiv Garg</span>
+        <span class="meta-school">Georgia Institute of Technology</span>
+        <span class="meta-sub">Select any <strong class="meta-i">i</strong> icon for concise definitions</span>
+      </div>
+    </div>
+
+    <div class="tablist-shell">
+      <div class="tablist" role="tablist" aria-label="Interactive modules">
+        <button role="tab" id="tab-live" aria-controls="panel-live" aria-selected="true" class="tab-btn">
+          1. Interactive Sandbox
+        </button>
+        <button role="tab" id="tab-bench" aria-controls="panel-bench" aria-selected="false" class="tab-btn">
+          2. Benchmarks &amp; Results
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <details class="primer" open>
+      <summary>Project Overview: Automated Pattern &amp; Defect Discovery</summary>
+      <div class="primer-grid">
+        <div class="primer-item">
+          <h3>1. Reading Noisy Lattice Images</h3>
+          <p>
+            Atomic-scale images resemble noisy grids of bright ($+1$) and dark ($-1$) sites. Summarizing local
+            neighborhood motifs enables phase classification and parameter inference. Standard 4-neighbor textbook
+            rules fail when diagonal stripes or directional anisotropy enter the system.
+          </p>
+        </div>
+        <div class="primer-item">
+          <h3>2. Data-Driven Symmetry Discovery</h3>
+          <p>
+            Consider whether a $90^\circ$ rotation leaves a material's structure identical. On a square lattice it does;
+            on stretched chains it does not. Rather than hardcoding rules, our model rotates patches across $360^\circ$,
+            tests mirror axes, and checks contrast inversion directly on raw pixels to discover the exact symmetry
+            ($D_4$, $D_2$, or hexagonal $D_6$), even in tilted scans.
+          </p>
+        </div>
+        <div class="primer-item">
+          <h3>3. Dynamic Movies &amp; Hidden Defects</h3>
+          <p>
+            In time-lapse switching movies, our model removes sensor noise without blurring domain boundaries or tiny
+            newborn islands, isolates six physical events (births, moving walls, merges, collapses), and linearly
+            recovers two invisible defect maps solely from local switching dynamics.
+          </p>
+        </div>
+      </div>
+    </details>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: LIVE INTERACTIVE SANDBOX                                       -->
+    <!-- =================================================================== -->
+    <section role="tabpanel" id="panel-live" aria-labelledby="tab-live">
+      <div class="panel-body">
+        <div class="tour-banner" role="note">
+          <strong>Quick Walkthrough:</strong>
+          <span>1) Select <em>Zebra Stripes</em> or <em>Stretched Lines</em> below.</span>
+          <span>2) Toggle Panel 3 between <em>Adaptive Pattern Map</em> and <em>4-Neighbor Baseline</em> to compare structural coverage.</span>
+          <span>3) Adjust <em>Sensor Noise</em> and <em>Image Blur</em> to inspect microscope degradation.</span>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="title-with-info">
+              <h2>Live Pipeline: True Lattice &rarr; Noisy Microscope Image &rarr; Pattern Map</h2>
+              <button type="button" class="info-btn" popovertarget="info-pipeline" aria-label="Explain the 3-stage pipeline">i</button>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn" data-preset="fesete" title="45% bright / 55% dark sites that swap places at fixed ratio">Mixed Alloy (45/55)</button>
+              <button type="button" class="btn" data-preset="ising2d" title="Standard 2D grid at its critical tipping point">Tipping Point (2D Grid)</button>
+              <button type="button" class="btn" data-preset="j1j2" title="Diagonal neighbors repel, forming alternating stripes">Zebra Stripes</button>
+              <button type="button" class="btn" data-preset="anisotropic" title="Horizontal bonds stronger than vertical bonds">Stretched Lines</button>
+              <button type="button" class="btn btn-primary" id="btn-live-toggle">Pause</button>
+              <button type="button" class="btn" id="btn-live-step">+5 Steps</button>
+              <button type="button" class="btn" id="btn-live-reset">Shuffle</button>
+            </div>
+          </div>
+
+          <div class="triple-canvas-grid">
+            <div class="canvas-col">
+              <div class="canvas-label">
+                <span class="title-with-info">
+                  <span>1. Ground Truth (True Lattice)</span>
+                  <button type="button" class="info-btn info-btn-sm" popovertarget="info-spin" aria-label="Explain true lattice">i</button>
+                </span>
+                <span class="badge" id="badge-dynamics">Free Flipping</span>
+              </div>
+              <canvas id="canvas-spin" class="sq-canvas"></canvas>
+              <p class="caption">Click or drag to flip sites manually. Amber $= +1$, Blue $= -1$.</p>
+            </div>
+            <div class="canvas-col">
+              <div class="canvas-label">
+                <span class="title-with-info">
+                  <span>2. Simulated Microscope Image</span>
+                  <button type="button" class="info-btn info-btn-sm" popovertarget="info-stm" aria-label="Explain simulated microscope image">i</button>
+                </span>
+                <span class="badge" id="badge-stm">noise = 0.12</span>
+              </div>
+              <canvas id="canvas-stm" class="sq-canvas"></canvas>
+              <p class="caption">Blurred atomic peaks with uneven illumination and random sensor noise.</p>
+            </div>
+            <div class="canvas-col">
+              <div class="canvas-label">
+                <span class="title-with-info">
+                  <span>3. Pattern Map (Color = Motif ID)</span>
+                  <button type="button" class="info-btn info-btn-sm" popovertarget="info-descmap" aria-label="Explain pattern map">i</button>
+                </span>
+                <select id="sel-desc-mode" class="inline-select" aria-label="Pattern detector mode">
+                  <option value="adaptive" selected>Adaptive Pattern Map</option>
+                  <option value="physics_nn">4-Neighbor Baseline</option>
+                </select>
+              </div>
+              <canvas id="canvas-desc" class="sq-canvas"></canvas>
+              <p class="caption" id="desc-caption">
+                Captures diagonal stripes and directional chains missed by 4-neighbor baselines.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lab-grid">
+          <div class="card">
+            <div class="card-head">
+              <div class="title-with-info">
+                <h3>Interaction &amp; Imaging Controls</h3>
+                <button type="button" class="info-btn info-btn-sm" popovertarget="info-controls" aria-label="Explain interaction and imaging controls">i</button>
+              </div>
+            </div>
+            <div class="controls-grid">
+              <label class="ctrl">
+                <span><span class="ctrl-name">Heat / Randomness ($T$)</span><strong id="val-T">1.35</strong></span>
+                <input type="range" id="sl-T" min="0.4" max="3.8" step="0.05" value="1.35" />
+              </label>
+              <label class="ctrl">
+                <span><span class="ctrl-name">Horizontal Pull ($J_x$)</span><strong id="val-Jx">1.00</strong></span>
+                <input type="range" id="sl-Jx" min="-1.0" max="1.5" step="0.05" value="1.00" />
+              </label>
+              <label class="ctrl">
+                <span><span class="ctrl-name">Vertical Pull ($J_y$)</span><strong id="val-Jy">1.00</strong></span>
+                <input type="range" id="sl-Jy" min="-1.0" max="1.5" step="0.05" value="1.00" />
+              </label>
+              <label class="ctrl">
+                <span><span class="ctrl-name">Diagonal Pull ($J_2$)</span><strong id="val-J2">-0.65</strong></span>
+                <input type="range" id="sl-J2" min="-1.0" max="0.6" step="0.05" value="-0.65" />
+              </label>
+              <label class="ctrl">
+                <span><span class="ctrl-name">Clumping Strength ($w_0$)</span><strong id="val-w0">0.55</strong></span>
+                <input type="range" id="sl-w0" min="0.0" max="1.2" step="0.05" value="0.55" />
+              </label>
+              <label class="ctrl">
+                <span><span class="ctrl-name">Sensor Noise</span><strong id="val-noise">0.12</strong></span>
+                <input type="range" id="sl-noise" min="0.0" max="0.50" step="0.02" value="0.12" />
+              </label>
+              <label class="ctrl">
+                <span><span class="ctrl-name">Image Blur</span><strong id="val-blur">1.25</strong></span>
+                <input type="range" id="sl-blur" min="0.7" max="2.2" step="0.05" value="1.25" />
+              </label>
+              <label class="ctrl">
+                <span><span class="ctrl-name">Uneven Lighting</span><strong id="val-drift">0.12</strong></span>
+                <input type="range" id="sl-drift" min="0.0" max="0.35" step="0.02" value="0.12" />
+              </label>
+            </div>
+
+            <div class="card-head" style="margin-top:0.85rem; margin-bottom:0.35rem;">
+              <div class="title-with-info">
+                <h3 class="sub-head" style="margin:0;">Live Pattern Metrics</h3>
+                <button type="button" class="info-btn info-btn-sm" popovertarget="info-metrics" aria-label="Explain live pattern metrics">i</button>
+              </div>
+            </div>
+            <div class="metrics-strip">
+              <div class="metric-box">
+                <span class="m-label">Detected Symmetry</span>
+                <strong class="m-val accent" id="m-sym">Square (4-way)</strong>
+              </div>
+              <div class="metric-box">
+                <span class="m-label">Neighbor Match $(\text{NN})$</span>
+                <strong class="m-val" id="m-nn">0.00</strong>
+              </div>
+              <div class="metric-box">
+                <span class="m-label">Diagonal Match $(\text{NNN})$</span>
+                <strong class="m-val" id="m-nnn">-0.90</strong>
+              </div>
+              <div class="metric-box">
+                <span class="m-label">Direction Bias</span>
+                <strong class="m-val" id="m-aniso">0.00</strong>
+              </div>
+              <div class="metric-box">
+                <span class="m-label">Distinctness</span>
+                <strong class="m-val" id="m-sdist">0.00</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="title-with-info">
+                <h3>Pattern Distribution &amp; Correlation History</h3>
+                <button type="button" class="info-btn info-btn-sm" popovertarget="info-livecharts" aria-label="Explain pattern distribution and correlation history">i</button>
+              </div>
+            </div>
+            <canvas id="chart-live-hist" class="chart-canvas chart-md"></canvas>
+            <canvas id="chart-live-corr" class="chart-canvas chart-sm" style="margin-top:0.75rem;"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: BENCHMARKS & RESULTS                                         -->
+    <!-- =================================================================== -->
+    <section role="tabpanel" id="panel-bench" aria-labelledby="tab-bench" hidden>
+      <div class="panel-body">
+        <div id="bench-status" class="card" style="display:none;"></div>
+
+        <div class="tour-banner" role="note">
+          <strong>Benchmark Protocol:</strong>
+          <span>Every experiment evaluates self-supervised descriptors against physics baselines on <strong>held-out test images and movies</strong>.</span>
+          <span>Select any <strong>(i)</strong> icon for metric definitions.</span>
+        </div>
+
+        <!-- Section 2.1: Automatic Symmetry Discovery -->
+        <div class="card">
+          <div class="card-head">
+            <div class="title-with-info">
+              <h2>Part 1A &mdash; Data-Driven Symmetry Discovery (6 Regimes, Zero Priors)</h2>
+              <button type="button" class="info-btn" popovertarget="info-sym" aria-label="Explain automatic symmetry discovery">i</button>
+            </div>
+            <select id="sel-sym-case" class="inline-select" aria-label="Select symmetry test regime"></select>
+          </div>
+          <p class="plain-lead">
+            <strong>Key Finding:</strong> By rotating image patches continuously across $0^\circ\text{--}345^\circ$, the model automatically identifies 4-way square ($D_4$), 2-way stretched ($D_2$), and 6-way hexagonal ($D_6$) symmetry &mdash; including scans tilted by $25^\circ$.
+          </p>
+          <div class="lab-grid">
+            <div>
+              <canvas id="chart-sym-curve" class="chart-canvas"></canvas>
+              <p class="caption">
+                Lower discrepancy indicates invariant rotations. Dips below the red dashed threshold identify true lattice symmetries.
+              </p>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="tbl-sym">
+                <thead>
+                  <tr>
+                    <th>Test Regime</th>
+                    <th>True Symmetry</th>
+                    <th>Discovered</th>
+                    <th>Mirror Axis</th>
+                    <th>Symmetry Count</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2.2: Force Recovery & Noise Robustness -->
+        <div class="card">
+          <div class="card-head">
+            <div class="title-with-info">
+              <h2>Part 1B &mdash; Parameter Recovery Under High Sensor Noise</h2>
+              <button type="button" class="info-btn" popovertarget="info-fesete" aria-label="Explain parameter recovery and noise robustness">i</button>
+            </div>
+          </div>
+          <p class="plain-lead">
+            <strong>Key Finding:</strong> Even at extreme sensor noise ($\sigma = 0.40$), our denoised model holds estimation error flat at $0.05$ (matching a noise-free oracle) with $5\times$ smaller finite-area variance than raw pixel clustering, which degrades severely.
+          </p>
+          <div class="scaling-grid">
+            <div>
+              <h3 class="sub-head">Statistical Distance Landscape (True Value $= 0.55$)</h3>
+              <canvas id="chart-fesete-s2" class="chart-canvas"></canvas>
+            </div>
+            <div>
+              <h3 class="sub-head">Estimation Error vs. Sensor Noise ($0.05$ to $0.40$)</h3>
+              <canvas id="chart-fesete-noise" class="chart-canvas"></canvas>
+            </div>
+          </div>
+          <div style="margin-top: 0.9rem;">
+            <div class="title-with-info" style="margin-bottom:0.45rem;">
+              <h3 class="sub-head" style="margin:0;">12 Canonical Visual Motifs Learned Without Supervision</h3>
+              <button type="button" class="info-btn info-btn-sm" popovertarget="info-motifs" aria-label="Explain learned visual motifs">i</button>
+            </div>
+            <div id="motifs-grid" class="motifs-grid"></div>
+          </div>
+        </div>
+
+        <!-- Section 2.3: Multi-Regime Separation -->
+        <div class="card">
+          <div class="card-head">
+            <div class="title-with-info">
+              <h2>Part 1C &mdash; Regime Distinguishability Across Hamiltonians</h2>
+              <button type="button" class="info-btn" popovertarget="info-multi" aria-label="Explain regime distinguishability metrics">i</button>
+            </div>
+            <select id="sel-regime" class="inline-select" aria-label="Select test regime">
+              <option value="anisotropic" selected>Stretched Lines (Horizontal vs Vertical)</option>
+              <option value="j1_j2_frustrated">Zebra Stripes (Diagonal Coupling)</option>
+              <option value="ising_2d_T">Standard Square Grid (Temperature Sweep)</option>
+              <option value="triangular_c6">Honeycomb / Triangular Grid</option>
+            </select>
+          </div>
+          <p class="plain-lead">
+            <strong>Key Finding:</strong> On <em>Stretched Lines</em>, both 4-neighbor textbook rules ($R^2 = -0.12$) and hardcoded-square models ($R^2 \le 0.14$) fail because they ignore orientation. Symmetry-adaptive learning detects $D_2 \times \mathbb{Z}_2$ and achieves <strong>$100\%$ accuracy ($R^2 = 0.988$)</strong>.
+          </p>
+          <div class="lab-grid">
+            <div class="table-wrap">
+              <table class="data-table" id="tbl-multi">
+                <thead>
+                  <tr>
+                    <th>Method</th>
+                    <th>Found Sym.</th>
+                    <th>Accuracy</th>
+                    <th>Histogram Fit</th>
+                    <th>Separation</th>
+                    <th>Continuous Fit</th>
+                    <th>Signal / Noise</th>
+                    <th>ms / img</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div>
+              <div class="title-with-info" style="margin-bottom:0.45rem;">
+                <h3 class="sub-head" style="margin:0;">2D Projection of Held-Out Test Images (Ours)</h3>
+                <button type="button" class="info-btn info-btn-sm" popovertarget="info-pca" aria-label="Explain 2D projection of test images">i</button>
+              </div>
+              <canvas id="chart-pca" class="chart-canvas"></canvas>
+            </div>
+          </div>
+
+          <div class="scaling-grid" style="margin-top:1rem;">
+            <div>
+              <div class="title-with-info" style="margin-bottom:0.45rem;">
+                <h3 class="sub-head" style="margin:0;">Selective Symmetry Sensitivity ($0 =$ invariant, $&gt;1 =$ sensitive)</h3>
+                <button type="button" class="info-btn info-btn-sm" popovertarget="info-invar" aria-label="Explain selective symmetry sensitivity table">i</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="tbl-invar">
+                  <thead>
+                    <tr>
+                      <th>Regime &amp; Method</th>
+                      <th>$90^\circ$ turn</th>
+                      <th>$180^\circ$ turn</th>
+                      <th>Mirror flip</th>
+                      <th>Color swap</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <div class="title-with-info" style="margin-bottom:0.45rem;">
+                <h3 class="sub-head" style="margin:0;">Coordinate-Free Peak Detection &amp; $25^\circ$-Tilted Scan</h3>
+                <button type="button" class="info-btn info-btn-sm" popovertarget="info-coordfree" aria-label="Explain coordinate-free peak detection">i</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="tbl-coordfree">
+                  <thead>
+                    <tr>
+                      <th>Scan Setup (Auto-Detected Sites)</th>
+                      <th>Found Sym.</th>
+                      <th>Clustering Err</th>
+                      <th>Wavelet Err</th>
+                      <th>Ours Err</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="scaling-grid" style="margin-top:1rem;">
+            <div>
+              <div class="card-head" style="margin-bottom:0.45rem;">
+                <div class="title-with-info">
+                  <h3 class="sub-head" style="margin:0;">Baseline Comparison: Angle-Predicting Model (rVAE)</h3>
+                  <button type="button" class="info-btn info-btn-sm" popovertarget="info-rvaepose" aria-label="Explain angle-predicting baseline">i</button>
+                </div>
+                <select id="sel-rvae-pose" class="inline-select" aria-label="Select angle-predicting test regime"></select>
+              </div>
+              <canvas id="chart-rvae-pose" class="chart-canvas chart-md"></canvas>
+            </div>
+            <div>
+              <div class="title-with-info" style="margin-bottom:0.45rem;">
+                <h3 class="sub-head" style="margin:0;">Codebook Capacity Ablation ($12, 20, 32$ Motifs on Stripes)</h3>
+                <button type="button" class="info-btn info-btn-sm" popovertarget="info-kcap" aria-label="Explain codebook capacity ablation">i</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table" id="tbl-kcap">
+                  <thead>
+                    <tr>
+                      <th>Codebook Size</th>
+                      <th>Accuracy</th>
+                      <th>Histogram Fit</th>
+                      <th>Continuous Fit</th>
+                      <th>Signal / Noise</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2.4: Dynamic Movies & Hidden Defects -->
+        <div class="card">
+          <div class="card-head">
+            <div class="title-with-info">
+              <h2>Part 2 &mdash; Spatio-Temporal Switching &amp; Hidden Defect Recovery</h2>
+              <button type="button" class="info-btn" popovertarget="info-trackb" aria-label="Explain spatio-temporal evaluation">i</button>
+            </div>
+            <span class="badge" id="badge-hv4">Movie Distinction: --</span>
+          </div>
+          <p class="plain-lead">
+            <strong>Key Finding:</strong> Trained strictly on unlabeled movies, our descriptor achieves <strong>$85.2\%$</strong> event accuracy, <strong>$0.731$</strong> 1-to-1 channel readability, and nearly doubles the best baseline on hidden defect recovery ($0.353$ average; up to <strong>$0.663$</strong> on 3-state films).
+          </p>
+
+          <div class="table-wrap" style="margin-bottom: 1rem;">
+            <table class="data-table" id="tbl-st">
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>Channels</th>
+                  <th>1. Event Accuracy</th>
+                  <th>2. Channel Clarity</th>
+                  <th>3a. Bias Map Fit</th>
+                  <th>3b. Weak-Spot Fit</th>
+                  <th>Hidden Avg.</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div style="margin-bottom: 1rem;">
+            <div class="title-with-info" style="margin-bottom:0.45rem;">
+              <h3 class="sub-head" style="margin:0;">Stress Tests: Double Noise, Sparse Frames, &amp; 3-State Switching</h3>
+              <button type="button" class="info-btn info-btn-sm" popovertarget="info-harder" aria-label="Explain movie stress tests">i</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="tbl-harder">
+                <thead>
+                  <tr>
+                    <th>Stress Test Regime</th>
+                    <th>Rules Events</th>
+                    <th>Ours Events</th>
+                    <th>Rules Clarity</th>
+                    <th>Ours Clarity</th>
+                    <th>Rules Hidden Fit</th>
+                    <th>Ours Hidden Fit</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card-head" style="margin-top:0.5rem;">
+            <div class="title-with-info">
+              <h3 class="sub-head" style="margin:0;">
+                Movie Frame Scrubber &mdash; Frame <span id="st-frame-lbl">0</span> (External Field $E =$ <span id="st-field-lbl">0.00</span>)
+              </h3>
+              <button type="button" class="info-btn info-btn-sm" popovertarget="info-pfm" aria-label="Explain movie scrubber and event classes">i</button>
+            </div>
+            <label class="frame-scrubber">
+              <span>Frame:</span>
+              <input type="range" id="sl-st-frame" min="0" max="11" step="1" value="3" />
+            </label>
+          </div>
+
+          <div class="event-legend" aria-label="Switching event color legend">
+            <span><i style="background:#e2e8f0"></i>Quiet Interior</span>
+            <span><i style="background:#257de0"></i>Paused Border</span>
+            <span><i style="background:#f47230"></i>New Island Born</span>
+            <span><i style="background:#00b894"></i>Border Moving</span>
+            <span><i style="background:#f2a600"></i>Islands Merging</span>
+            <span><i style="background:#ee7fac"></i>Island Vanishing</span>
+          </div>
+
+          <div class="quad-canvas-grid">
+            <div class="canvas-col">
+              <div class="canvas-label"><span>Noisy Camera Frame</span></div>
+              <canvas id="st-measured" class="sq-canvas"></canvas>
+            </div>
+            <div class="canvas-col">
+              <div class="canvas-label"><span>Denoised Frame $\,\tilde{P}$</span></div>
+              <canvas id="st-denoised" class="sq-canvas"></canvas>
+            </div>
+            <div class="canvas-col">
+              <div class="canvas-label"><span>Reference Events</span></div>
+              <canvas id="st-ref" class="sq-canvas"></canvas>
+            </div>
+            <div class="canvas-col">
+              <div class="canvas-label"><span>Predicted Events (Ours)</span></div>
+              <canvas id="st-ours" class="sq-canvas"></canvas>
+            </div>
+          </div>
+
+          <div class="title-with-info" style="margin-top:1rem; margin-bottom:0.45rem;">
+            <h3 class="sub-head" style="margin:0;">Invisible Defect Recovery (Held-Out Movie 0)</h3>
+            <button type="button" class="info-btn info-btn-sm" popovertarget="info-defects" aria-label="Explain hidden defect recovery maps">i</button>
+          </div>
+          <div class="quad-canvas-grid">
+            <div class="canvas-col">
+              <div class="canvas-label"><span>True One-Way Bias</span></div>
+              <canvas id="st-true-h" class="sq-canvas"></canvas>
+            </div>
+            <div class="canvas-col">
+              <div class="canvas-label"><span>Recovered Bias (Ours)</span></div>
+              <canvas id="st-pred-h" class="sq-canvas"></canvas>
+            </div>
+            <div class="canvas-col">
+              <div class="canvas-label"><span>True Weak Spots</span></div>
+              <canvas id="st-true-da" class="sq-canvas"></canvas>
+            </div>
+            <div class="canvas-col">
+              <div class="canvas-label"><span>Recovered Weak Spots (Ours)</span></div>
+              <canvas id="st-pred-da" class="sq-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- ACCESSIBLE INFO POPOVERS (Declarative, Concise, Domain-Free)          -->
+  <!-- ===================================================================== -->
+  <div id="info-pipeline" popover="auto" class="info-popover">
+    <div class="pop-head"><strong>Three-Stage Processing Pipeline</strong><button type="button" class="pop-close" popovertarget="info-pipeline" popovertargetaction="hide" aria-label="Close">&times;</button></div>
+    <p>This simulation demonstrates how physical interaction rules are inferred strictly from noisy pixel observations:</p>
+    <ul>
+      <li><strong>Panel 1 (Ground Truth):</strong> The true grid of $+1$ (Amber) and $-1$ (Blue) states evolving step by step.</li>
+      <li><strong>Panel 2 (Microscope Image):</strong> The degraded observation available to the model, including blur, lighting drift, and sensor noise.</li>
+      <li><strong>Panel 3 (Pattern Map):</strong> Each site is colored by its local neighborhood motif. Counting these colors forms a compact material fingerprint.</li>
+    </ul>
+  </div>
+
+  <div id="info-spin" popover="auto" class="info-popover">
+    <div class="pop-head"><strong>Panel 1: True Lattice Simulation</strong><button type="button" class="pop-close" popovertarget="info-spin" popovertargetaction="hide" aria-label="Close">&times;</button></div>
+    <p>Each cell holds a binary state: <strong>Amber ($+1$)</strong> or <strong>Blue ($-1$)</strong>.</p>
+    <ul>
+      <li><strong>Free Flipping (Glauber):</strong> Individual sites flip independently between $+1$ and $-1$ according to temperature and neighbor couplings.</li>
+      <li><strong>Fixed-Ratio Swapping (Kawasaki):</strong> Sites only exchange positions, keeping the global ratio fixed at $45\%$ Amber / $55\%$ Blue.</li>
+    </ul>
+  </div>
+
+  <div id="info-stm" popover="auto" class="info-popover">
+    <div class="pop-head"><strong>Panel 2: Simulated Microscope Image</strong><button type="button" class="pop-close" popovertarget="info-stm" popovertargetaction="hide" aria-label="Close">&times;</button></div>
+    <p>Real atomic microscopes introduce three distortions modeled here:</p>
+    <ul>
+      <li><strong>Gaussian Atomic Peaks:</strong> $+1$ sites render brighter than $-1$ sites.</li>
+      <li><strong>Image Blur:</strong> Finite probe size spreads each peak into neighboring pixels.</li>
+      <li><strong>Sensor Noise &amp; Uneven Lighting:</strong> Additive random noise plus slow background ripples that degrade naive pixel clustering.</li>
+    </ul>
+  </div>
+
+  <div id="info-descmap" popover="auto" class="info-popover">
+    <div class="pop-head"><strong>Panel 3: Adaptive Map vs. 4-Neighbor Baseline</strong><button type="button" class="pop-close" popovertarget="info-descmap" popovertargetaction="hide" aria-label="Close">&times;</button></div>
+    <p>Colors ($0\dots 11$) represent distinct local neighborhood motifs:</p>
+    <ul>
+      <li><strong>4-Neighbor Baseline:</strong> Inspects only cardinal neighbors (up, down, left, right) modulo $90^\circ$ rotations. It cannot resolve diagonal stripes or directional stretching.</li>
+      <li><strong>Adaptive Pattern Map:</strong> Incorporates diagonal neighbors and preserves horizontal vs. vertical orientation whenever $90^\circ$ symmetry is broken.</li>
+    </ul>
+  </div>
+
+  <div id="info-controls" popover="auto" class="info-popover">
+    <div class="pop-head"><strong>Interaction &amp; Imaging Parameters</strong><button type="button" class="pop-close" popovertarget="info-controls" popovertargetaction="hide" aria-label="Close">&times;</button></div>
+    <ul>
+      <li><strong>Heat / Randomness ($T$):</strong> Higher values increase thermal disorder. Below $T \approx 2.27$ on a square grid, large uniform domains form.</li>
+      <li><strong>Horizontal ($J_x$) &amp; Vertical ($J_y$) Pull:</strong> Unequal values create elongated directional chains.</li>
+      <li><strong>Diagonal Pull ($J_2$):</strong> Negative values create alternating zebra stripes across diagonals.</li>
+      <li><strong>Clumping Strength ($w_0$):</strong> Controls separation strength in Mixed Alloy mode.</li>
+      <li><strong>Noise, Blur, Lighting:</strong> Affect only the simulated camera view in Panel 2 without altering the true lattice.</li>
+    </ul>
+  </div>
+
+  <div id="info-metrics" popover="auto" class="info-popover">
+    <div class="pop-head"><strong>Live Pattern Metrics</strong><button type="button" class="pop-close" popovertarget="info-metrics" popovertargetaction="hide" aria-label="Close">&times;</button></div>
+    <ul>
+      <li><strong>Detected Symmetry:</strong> Live classification of rotational ($4$-way square vs. $2$-way stretched) and color-swap symmetries.</li>
+      <li><strong>Neighbor &amp; Diagonal Match:</strong> $+1$ indicates aligned neighbors; $-1$ indicates alternating neighbors; $0$ indicates uncorrelated or striped states.</li>
+      <li><strong>Direction Bias:</strong> Magnitude of the difference between horizontal and vertical neighbor alignment.</li>
+      <li><strong>Distinctness:</strong> Statistical distance $s(p, q) = \arccos\!\big(\sum_i \sqrt{p_i q_i}\big)$ relative to an uncorrelated random grid.</li>
+    </ul>
+  </div>
+
+  <div id="info-livecharts" popover="auto" class="info-popover">
+    <div class="pop-head"><strong>Pattern Distribution &amp; Correlation History</strong><button type="button" class="pop-close" popovertarget="info-livecharts" popovertargetaction="hide" aria-label="Close">&times;</button></div>
+    <ul>
+      <li><strong>Top Chart:</strong> Relative frequency of each local pattern bin. Comparing these distributions enables automated inference of hidden coupling parameters.</li>
+      <li><strong>Bottom Chart:</strong> Tracks direct neighbor alignment (blue) and diagonal alignment (amber) over simulation steps.</li>
+    </ul>
+  </div>
+
+  <div id="info-sym" popover="auto" class="info-popover">
+    <div class="pop-head"><strong>Data-Driven Symmetry Discovery</strong><button type="button" class="pop-close" popovertarget="info-sym" popovertargetaction="hide" aria-label="Close">&times;</button></div>
+    <p>Lattice symmetries are inferred directly from image statistics without hardcoded priors:</p>
+    <ul>
+      <li>Circular patches are rotated across $\theta = 0^\circ, 15^\circ, \dots, 345^\circ$ and compared against the original patch distribution.</li>
+      <li>A split-half null threshold (red dashed line) measures natural sampling variance between two halves of the untouched image.</li>
+      <li>Angles falling below this threshold identify true unbroken symmetries ($90^\circ$ for square, $180^\circ$ for stretched chains, $60^\circ$ for triangular lattices).</li>
+    </ul>
+  </div>
+
+  <div id="info-fesete" popover="auto" class="info-popover">
+    <div class="pop-head"><strong>Parameter Recovery Under High Sensor Noise</strong><button type="button" class="pop-close" popovertarget="info-fesete" popovertargetaction="hide" aria-label="Close">&times;</button></div>
+    <ul>
+      <li><strong>Left Chart:</strong> Compares the observed image fingerprint (true clumping $0.55$) against simulated reference models from $0$ to $1.2$; the minimum identifies the inferred parameter.</li>
+      <li><strong>Right Chart:</strong> As noise rises to $0.40$, raw pixel clustering fails ($\text{Error} = 0.55$), while our denoised model holds error at $0.05$ with $5\times$ smaller uncertainty across image sub-regions.</li>
+    </ul>
+  </div>
+
+  <div id="info-motifs" popover="auto" class="info-popover">
+    <div class="pop-head"><strong>Learned Canonical Motifs</strong><button type="button" class="pop-close" popovertarget="info-motifs" popovertargetaction="hide" aria-label="Close">&times;</button></div>
+    <p>These $24\times 24$-pixel prototypes are decoded from our self-supervised codebook after denoising, labeled with their observed frequency (%).</p>
+    <p>Because the encoder pools over the discovered symmetry group, rotated and reflected duplicates collapse cleanly into one canonical prototype.</p>
+  </div>
+
+  <div id="info-multi" popover="auto" class="info-popover">
+    <div class="pop-head"><strong>Regime Distinguishability Benchmarks</strong><button type="button" class="pop-close" popovertarget="info-multi" popovertargetaction="hide" aria-label="Close">&times;</button></div>
+    <p>Evaluated strictly on held-out test images across four physical regimes:</p>
+    <ul>
+      <li><strong>Accuracy &amp; Fit ($R^2$):</strong> Linear classification accuracy and parameter regression $R^2$ ($1.00$ is exact).</li>
+      <li><strong>Separation &amp; Signal/Noise:</strong> Ratio of between-regime separation to within-regime variance (higher indicates cleaner clustering).</li>
+      <li><strong>Result:</strong> On <em>Stretched Lines</em>, 4-neighbor rules ($-0.12$) and hardcoded-square models ($\le 0.14$) fail, whereas our adaptive model achieves $100\%$ accuracy ($0.988$).</li>
+    </ul>
+  </div>
+
+  <div id="info-pca" popover="auto" class="info-popover">
+    <div class="pop-head"><strong>2D Projection of Held-Out Test Images</strong><button type="button" class="pop-close" popovertarget="info-pca" popovertargetaction="hide" aria-label="Close">&times;</button></div>
+    <p>Each point represents one unseen test image projected onto the top two principal components of our learned descriptor, colored by its true parameter setting. Compact, separated clusters indicate strong distinguishability.</p>
+  </div>
+
+  <div id="info-trackb" popover="auto" class="info-popover">
+    <div class="pop-head"><strong>Spatio-Temporal Evaluation Criteria</strong><button type="button" class="pop-close" popovertarget="info-trackb" aria-label="Close">&times;</button></div>
+    <p>Models train solely on noisy movies and external field schedules $E(t)$ without access to event labels or defect maps, and are evaluated on three scores:</p>
+    <ul>
+      <li><strong>1. Event Accuracy:</strong> Balanced accuracy of a linear probe across 6 switching event classes (including rare $0.2\%$ nucleation/collapse voxels).</li>
+      <li><strong>2. Channel Clarity:</strong> Best 1-to-1 correlation between individual descriptor channels and the 6 physical events ($1.0$ is exact 1-to-1 alignment).</li>
+      <li><strong>3. Hidden Defect Fit ($R^2$):</strong> Linear Ridge $R^2$ predicting the two invisible defect maps from time-pooled descriptors.</li>
+    </ul>
+  </div>
+
+  <div id="info-pfm" popover="auto" class="info-popover">
+    <div class="pop-head"><strong>Movie Frame Scrubber</strong><button type="button" class="pop-close" popovertarget="info-pfm" popovertargetaction="hide" aria-label="Close">&times;</button></div>
+    <p>Scrub across a complete switching cycle as the film reverses polarity between Blue ($-1$) and Red ($+1$):</p>
+    <ul>
+      <li><strong>Noisy Camera Frame:</strong> Raw blurred and noisy movie input.</li>
+      <li><strong>Denoised Frame:</strong> Self-supervised 3-frame blind-spot denoising removes noise while keeping walls sharp and tiny nuclei intact.</li>
+      <li><strong>Reference vs. Predicted Events:</strong> Compares noise-free event ground truth against linear predictions from our unsupervised channels.</li>
+    </ul>
+  </div>
+
+  <div id="info-defects" popover="auto" class="info-popover">
+    <div class="pop-head"><strong>Hidden Defect Recovery</strong><button type="button" class="pop-close" popovertarget="info-defects" popovertargetaction="hide" aria-label="Close">&times;</button></div>
+    <p>Because the measured movie saturates inside domains, static defect maps are invisible in individual frames and must be inferred from local switching behavior over time:</p>
+    <ul>
+      <li><strong>One-Way Bias $h(\mathbf{r})$:</strong> Locally shifts switching fields asymmetrically (favoring $+1$ or $-1$).</li>
+      <li><strong>Weak Spots $\delta a(\mathbf{r})$:</strong> Lower the switching barrier symmetrically and act as pinning sites that trap moving borders.</li>
+    </ul>
+  </div>
+
+  <div id="info-invar" popover="auto" class="info-popover">
+    <div class="pop-head"><strong>Selective Symmetry Sensitivity</strong><button type="button" class="pop-close" popovertarget="info-invar" popovertargetaction="hide" aria-label="Close">&times;</button></div>
+    <p>Measures normalized representation change under rotations and flips ($0.00 =$ invariant; $\ge 1.0 =$ sensitive):</p>
+    <ul>
+      <li>On isotropic square lattices, our model maintains $0.00$ error under $90^\circ, 180^\circ$, and mirror transforms.</li>
+      <li>On stretched directional chains, hardcoded-square models enforce $90^\circ = 0.00$ and lose directionality, whereas our model preserves $180^\circ \approx 0.01$ invariance while remaining sensitive to $90^\circ$ turns ($1.16$).</li>
+    </ul>
+  </div>
+
+  <div id="info-coordfree" popover="auto" class="info-popover">
+    <div class="pop-head"><strong>Coordinate-Free Peak Detection &amp; Tilted Scans</strong><button type="button" class="pop-close" popovertarget="info-coordfree" popovertargetaction="hide" aria-label="Close">&times;</button></div>
+    <p>Atomic positions are detected automatically from raw noisy pixels without known lattice coordinates, including on a $25^\circ$-tilted scan. Our pipeline discovers $D_4$ symmetry along the exact $25^\circ$ orientation and recovers $w_0$ with $0.05$ error (vs. $0.25\text{--}0.35$ for pixel clustering).</p>
+  </div>
+
+  <div id="info-rvaepose" popover="auto" class="info-popover">
+    <div class="pop-head"><strong>Angle-Predicting Baseline (rVAE)</strong><button type="button" class="pop-close" popovertarget="info-rvaepose" popovertargetaction="hide" aria-label="Close">&times;</button></div>
+    <p>A Rotation-Invariant VAE predicts a continuous rotation angle per patch. On symmetric lattices its predicted angle distribution collapses onto a single dominant peak, demonstrating why explicit symmetry discovery is more reliable.</p>
+  </div>
+
+  <div id="info-kcap" popover="auto" class="info-popover">
+    <div class="pop-head"><strong>Codebook Capacity Ablation</strong><button type="button" class="pop-close" popovertarget="info-kcap" popovertargetaction="hide" aria-label="Close">&times;</button></div>
+    <p>Striped $J_1$-$J_2$ lattices admit over $100$ distinct $3\times 3$ motifs. Evaluating $K = 12, 20$, and $32$ codewords alongside our continuous summary confirms that the dual readout maintains $\sim 0.95$ fit without sparse high-dimensional histograms.</p>
+  </div>
+
+  <div id="info-harder" popover="auto" class="info-popover">
+    <div class="pop-head"><strong>Spatio-Temporal Stress Tests</strong><button type="button" class="pop-close" popovertarget="info-harder" popovertargetaction="hide" aria-label="Close">&times;</button></div>
+    <ul>
+      <li><strong>Double Sensor Noise ($0.60$):</strong> Achieves $0.775$ event accuracy and $3.7\times$ higher hidden-defect recovery than textbook rules.</li>
+      <li><strong>Sparse Frame Rate:</strong> Maintains $2.8\times$ higher hidden-defect fit when domain walls jump multiple pixels per step.</li>
+      <li><strong>3-State Switching Film:</strong> Includes a neutral $P=0$ state where 2-state rules drop to $0.439$ events / $0.181$ hidden fit, while our model reaches $0.682$ events and $0.663$ hidden-defect fit.</li>
+    </ul>
+  </div>
+
+  <footer class="site-footer">
+    <p><strong>Shiv Garg</strong> &middot; <strong>Georgia Institute of Technology</strong> &middot; Microscopy Hackathon 2026 (Challenge 2.6)</p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
